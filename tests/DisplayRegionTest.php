@@ -29,6 +29,7 @@ class DisplayRegionTest extends TestCase
         return array_merge(
             self::dataForUnitedKingdom(),
             self::dataForGermany(),
+            self::dataForTraditionalChinese(),
             self::dataForMissingEntries(),
             self::dataForInvalidRegions()
         );
@@ -75,6 +76,27 @@ class DisplayRegionTest extends TestCase
             ['de-DE', 'fr', 'Allemagne'],
         ];
     }
+
+    /**
+     * @return array<array{string, string,string}>
+     */
+    protected static function dataForTraditionalChinese(): array
+    {
+        return [
+            ['en-GB', 'zh-TW', '英國'],
+            ['en-GB', 'zh_TW', '英國'],
+            ['en-GB', 'ZH-tw', '英國'],
+            ['en-GB', 'zh-HK', '英國'],
+            ['en-GB', 'zh-MO', '英國'],
+            ['en-GB', 'zh-CN', '英国'],
+            ['en-GB', 'zh-SG', '英国'],
+            ['en-GB', 'zh-Hans-TW', '英国'],
+            ['it-IT', 'zh-TW', '義大利'],
+            ['it-IT', 'zh-HK', '意大利'],
+            ['it-IT', 'zh-MO', '意大利'],
+        ];
+    }
+
     /**
      * @return array<array{string, string,string}>
      */
