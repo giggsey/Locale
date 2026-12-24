@@ -8,6 +8,15 @@ use RuntimeException;
 
 class Locale
 {
+    /**
+     * Chinese locales that use the Traditional script. CLDR has them only with their script (e.g. zh-Hant-TW)
+     */
+    private const TRADITIONAL_CHINESE_LOCALES = [
+        'zh-hk' => 'zh-hant-hk',
+        'zh-mo' => 'zh-hant-mo',
+        'zh-tw' => 'zh-hant-tw',
+    ];
+
     protected static string $dataDir = '../data/';
 
     /**
@@ -70,13 +79,15 @@ class Locale
          * Loop through each part of the $inLocale, and see if we have data for that locale
          *
          * E.g zh-Hans-HK will look for zh-Hanks-HK, zh-Hanks, then finally zh
+         * and zh-TW will look for zh-Hant-TW, zh-Hant, then finally zh
          */
-        $fallbackParts = explode('-', str_replace('_', '-', $inLocale));
+        $inLocale = strtolower(str_replace('_', '-', $inLocale));
+        $fallbackParts = explode('-', self::TRADITIONAL_CHINESE_LOCALES[$inLocale] ?? $inLocale);
         $filesToSearch = [];
 
         $i = count($fallbackParts);
         while ($i > 0) {
-            $searchLocale = strtolower(implode('-', $fallbackParts));
+            $searchLocale = implode('-', $fallbackParts);
 
             if (isset($regionList[$searchLocale])) {
                 $filesToSearch[] = $searchLocale;
