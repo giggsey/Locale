@@ -7,6 +7,8 @@ on:
   pull_request:
     paths:
       - '**.php'
+      - 'composer.json'
+      - 'phpunit.xml.dist'
       - '.github/workflows/ci.yml'
 
 jobs:
