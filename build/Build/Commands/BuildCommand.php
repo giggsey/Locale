@@ -30,7 +30,12 @@ class BuildCommand extends Command
         $io = new SymfonyStyle($input, $output);
         $fs = new Filesystem();
 
-        $versionContent = (string) file_get_contents(__DIR__ . '/../../../CLDR-VERSION.txt');
+        // Don't depend on the directory that the command is run from
+        $rootDir = dirname(__DIR__, 3) . '/';
+        $gitPath = $rootDir . self::GIT_PATH;
+        $outputDir = $rootDir . 'data/';
+
+        $versionContent = (string) file_get_contents($rootDir . 'CLDR-VERSION.txt');
         $lines = explode("\n", $versionContent);
         $version = '';
         foreach ($lines as $line) {
@@ -45,40 +50,43 @@ class BuildCommand extends Command
         }
         $io->info(sprintf('Building CLDR data for version: %s', $version));
 
-        // Cleanup data directory
-        $io->section('Cleaning up data directory');
-        $outputDir = 'data/';
-        if ($fs->exists($outputDir)) {
-            $fs->remove($outputDir);
-        }
-        $fs->mkdir($outputDir);
-        $io->success('Data directory cleaned.');
-
         // Git pull
         $io->section('Updating CLDR repository');
-        if (!$fs->exists(self::GIT_PATH)) {
+        if (!$fs->exists($gitPath)) {
             $io->writeln(sprintf('Cloning repository: %s', self::GIT_URL));
-            $process = new Process(['git', 'clone', self::GIT_URL, self::GIT_PATH]);
+            $process = new Process(['git', 'clone', self::GIT_URL, $gitPath]);
             $process->mustRun(function ($type, $buffer) use ($io) {
                 $io->write($buffer);
             });
         }
 
         $io->writeln('Fetching all branches');
-        $process = new Process(['git', 'fetch', '--all'], self::GIT_PATH);
+        $process = new Process(['git', 'fetch', '--all'], $gitPath);
         $process->mustRun(function ($type, $buffer) use ($io) {
             $io->write($buffer);
         });
 
         $io->writeln(sprintf('Checking out version: %s', $version));
-        $process = new Process(['git', 'checkout', $version], self::GIT_PATH);
+        $process = new Process(['git', 'checkout', $version], $gitPath);
         $process->mustRun(function ($type, $buffer) use ($io) {
             $io->write($buffer);
         });
         $io->success('CLDR repository updated.');
 
+        $inputDir = $gitPath . '/cldr-json/cldr-localenames-full/main/';
+        if (!$fs->exists($inputDir)) {
+            throw new RuntimeException(sprintf('Unable to find CLDR data: %s', $inputDir));
+        }
+
+        // Only clean up the data directory once the new CLDR data is ready
+        $io->section('Cleaning up data directory');
+        if ($fs->exists($outputDir)) {
+            $fs->remove($outputDir);
+        }
+        $fs->mkdir($outputDir);
+        $io->success('Data directory cleaned.');
+
         $io->section('Generating CLDR data');
-        $inputDir = self::GIT_PATH . '/cldr-json/cldr-localenames-full/main/';
         $generateData = new DataBuilder();
         $generateData->generate(
             $version,
