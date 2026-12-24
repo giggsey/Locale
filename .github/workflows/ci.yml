@@ -13,6 +13,10 @@ jobs:
   tests:
     name: PHP ${{ matrix.php-version }} - ${{ matrix.composer }}
     runs-on: ubuntu-26.04
+    permissions:
+      contents: read
+      # Codecov uses this to check that the upload comes from this repository
+      id-token: write
     strategy:
       fail-fast: false
       matrix:
@@ -43,6 +47,8 @@ jobs:
 
       - name: Publish coverage report to Codecov
         uses: "codecov/codecov-action@v5"
+        with:
+          use_oidc: true
 
   tests-i386:
     name: PHP ${{ matrix.php-version }} (i386) - ${{ matrix.composer }}
