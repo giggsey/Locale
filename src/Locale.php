@@ -40,23 +40,25 @@ class Locale
      */
     public static function getRegion(string $locale): string
     {
-        $parts = explode('-', str_replace('_', '-', $locale));
+        // Remove any charset or modifier (e.g. en_GB.UTF-8 or de_DE@euro)
+        $locale = substr($locale, 0, strcspn($locale, '.@'));
+        $parts = explode('-', strtoupper(str_replace('_', '-', $locale)));
 
-        if (count($parts) === 1) {
-            return '';
+        // The first part is always the language
+        array_shift($parts);
+
+        foreach ($parts as $part) {
+            if (strlen($part) === 1) {
+                // Start of an extension or private use section, which can't contain the region
+                break;
+            }
+
+            if (preg_match('/^(?:[A-Z]{2}|[0-9]{3})$/D', $part) === 1) {
+                return $part;
+            }
         }
 
-        $region = end($parts);
-
-        if (strlen($region) === 4) {
-            return '';
-        }
-
-        if ($region === 'POSIX') {
-            $region = 'US';
-        }
-
-        return strtoupper($region);
+        return in_array('POSIX', $parts, true) ? 'US' : '';
     }
 
     /**

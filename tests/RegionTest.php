@@ -250,4 +250,45 @@ class RegionTest extends TestCase
             ['en_gb', 'GB'],
         ];
     }
+
+    #[DataProvider('dataRegionNotLast')]
+    public function testRegionIsNotTheLastPart(string $locale, string $expectedRegion): void
+    {
+        self::assertSame($expectedRegion, Locale::getRegion($locale));
+    }
+
+    /**
+     * @see testRegionIsNotTheLastPart
+     * @return array<array{string, string}>
+     */
+    public static function dataRegionNotLast(): array
+    {
+        return [
+            // Variants
+            ['de-CH-1991', 'CH'],
+            ['ca-ES-valencia', 'ES'],
+            ['sl-rozaj', ''],
+            ['de-1996', ''],
+            // Extensions and private use
+            ['de-DE-u-co-phonebk', 'DE'],
+            ['en-US-x-foo', 'US'],
+            ['de-u-co-ab', ''],
+            // POSIX locale names
+            ['en_GB.UTF-8', 'GB'],
+            ['de_DE@euro', 'DE'],
+            ['en.UTF-8', ''],
+            ['en-US-POSIX', 'US'],
+            ['en-US-posix', 'US'],
+            ['en-GB-POSIX', 'GB'],
+            ['en-POSIX', 'US'],
+            // Script and region
+            ['zh-Hant', ''],
+            ['zh_Hant_TW', 'TW'],
+            ['es-419', '419'],
+            // Not a region
+            ['fake-too', ''],
+            ["en-GB\n", ''],
+            ['', ''],
+        ];
+    }
 }
