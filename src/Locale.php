@@ -75,27 +75,7 @@ class Locale
 
         $regionList = require $dataDir . '_list.php';
 
-        /*
-         * Loop through each part of the $inLocale, and see if we have data for that locale
-         *
-         * E.g zh-Hans-HK will look for zh-Hanks-HK, zh-Hanks, then finally zh
-         * and zh-TW will look for zh-Hant-TW, zh-Hant, then finally zh
-         */
-        $inLocale = strtolower(str_replace('_', '-', $inLocale));
-        $fallbackParts = explode('-', self::TRADITIONAL_CHINESE_LOCALES[$inLocale] ?? $inLocale);
-        $filesToSearch = [];
-
-        $i = count($fallbackParts);
-        while ($i > 0) {
-            $searchLocale = implode('-', $fallbackParts);
-
-            if (isset($regionList[$searchLocale])) {
-                $filesToSearch[] = $searchLocale;
-            }
-
-            array_pop($fallbackParts);
-            $i--;
-        }
+        $filesToSearch = self::getFilesToSearch($inLocale, $regionList);
 
         /*
          * Load data files, and load the region (if it exists) from it
@@ -138,35 +118,17 @@ class Locale
      * Load a list of all countries supported by a particular Locale
      *
      * @return string[] Associative array of Country Code => Country Name
-     * @throws RuntimeException On an invalid region
+     * @throws RuntimeException If there is no data for the locale or its parents
      */
     public static function getAllCountriesForLocale(string $locale): array
     {
         $dataDir = __DIR__ . DIRECTORY_SEPARATOR . static::$dataDir;
         $regionList = require $dataDir . '_list.php';
 
-        if (!isset($regionList[$locale])) {
+        $filesToSearch = self::getFilesToSearch($locale, $regionList);
+
+        if ($filesToSearch === []) {
             throw new RuntimeException('Locale is not supported');
-        }
-
-        /*
-         * Loop through each part of the $locale, and load data for that locale
-         *
-         * E.g zh-Hans-HK will look for zh-Hanks-HK, zh-Hanks, then finally zh
-         */
-        $fallbackParts = explode('-', str_replace('_', '-', $locale));
-        $filesToSearch = [];
-
-        $i = count($fallbackParts);
-        while ($i > 0) {
-            $searchLocale = strtolower(implode('-', $fallbackParts));
-
-            if (isset($regionList[$searchLocale])) {
-                $filesToSearch[] = $searchLocale;
-            }
-
-            array_pop($fallbackParts);
-            $i--;
         }
 
         /*
@@ -185,5 +147,33 @@ class Locale
         ksort($returnData);
 
         return $returnData;
+    }
+
+    /**
+     * Find the data files for a locale, most specific first
+     *
+     * E.g zh-Hans-HK will look for zh-Hans-HK, zh-Hans, then finally zh
+     * and zh-TW will look for zh-Hant-TW, zh-Hant, then finally zh
+     *
+     * @param array<string,string> $regionList
+     * @return string[]
+     */
+    private static function getFilesToSearch(string $locale, array $regionList): array
+    {
+        $locale = strtolower(str_replace('_', '-', $locale));
+        $fallbackParts = explode('-', self::TRADITIONAL_CHINESE_LOCALES[$locale] ?? $locale);
+        $filesToSearch = [];
+
+        while ($fallbackParts !== []) {
+            $searchLocale = implode('-', $fallbackParts);
+
+            if (isset($regionList[$searchLocale])) {
+                $filesToSearch[] = $searchLocale;
+            }
+
+            array_pop($fallbackParts);
+        }
+
+        return $filesToSearch;
     }
 }
