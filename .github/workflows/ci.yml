@@ -9,6 +9,9 @@ on:
       - '**.php'
       - '.github/workflows/ci.yml'
 
+permissions:
+  contents: read
+
 jobs:
   tests:
     name: PHP ${{ matrix.php-version }} - ${{ matrix.composer }}
@@ -22,6 +25,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup PHP, with composer and extensions
         uses: shivammathur/setup-php@v2
@@ -56,6 +61,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       # setup-php has no 32-bit builds of PHP 8.3 and later. It only installs the dependencies here,
       # and the tests run in the official 32-bit PHP image.
