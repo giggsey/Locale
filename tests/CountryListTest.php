@@ -33,6 +33,16 @@ class CountryListTest extends TestCase
         self::assertSame('Reino Unido', $countryList['GB']);
     }
 
+    public function testCountryListIsSortedByCountryCode(): void
+    {
+        // es-bz has its own names, and gets the rest from es
+        $countryCodes = array_keys(Locale::getAllCountriesForLocale('es-bz'));
+        $sorted = $countryCodes;
+        sort($sorted);
+
+        self::assertSame($sorted, $countryCodes);
+    }
+
     public function testCountryListForInvalidLocale(): void
     {
         $this->expectException('RuntimeException');
