@@ -8,6 +8,10 @@ on:
       - '**.php'
       - '.github/workflows/php-cs-fixer.yml'
 
+# The last step commits the code style changes
+permissions:
+  contents: write
+
 concurrency:
   # The concurrency group contains the workflow name and the branch name.
   group: ${{ github.workflow }}-${{ github.ref }}
