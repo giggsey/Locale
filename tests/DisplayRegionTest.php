@@ -94,6 +94,13 @@ class DisplayRegionTest extends TestCase
             ['it-IT', 'zh-TW', '義大利'],
             ['it-IT', 'zh-HK', '意大利'],
             ['it-IT', 'zh-MO', '意大利'],
+            ['it-IT', 'zh_TW.UTF-8', '義大利'],
+            ['it-IT', 'zh_TW@radical', '義大利'],
+            ['it-IT', 'zh-TW-u-co-stroke', '義大利'],
+            ['it-IT', 'zh-HK-x-foo', '意大利'],
+            ['en-GB', 'zh-HK-x-foo', '英國'],
+            ['en-GB', 'zh_CN.UTF-8', '英国'],
+            ['en-GB', 'zh.UTF-8', '英国'],
         ];
     }
 
