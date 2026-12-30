@@ -74,8 +74,11 @@ class BuildCommand extends Command
         $io->success('CLDR repository updated.');
 
         $inputDir = $gitPath . '/cldr-json/cldr-localenames-full/main/';
-        if (!$fs->exists($inputDir)) {
-            throw new RuntimeException(sprintf('Unable to find CLDR data: %s', $inputDir));
+        $aliasFile = $gitPath . '/cldr-json/cldr-core/supplemental/aliases.json';
+        foreach ([$inputDir, $aliasFile] as $path) {
+            if (!$fs->exists($path)) {
+                throw new RuntimeException(sprintf('Unable to find CLDR data: %s', $path));
+            }
         }
 
         // Only clean up the data directory once the new CLDR data is ready
@@ -91,6 +94,7 @@ class BuildCommand extends Command
         $generateData->generate(
             $version,
             $inputDir,
+            $aliasFile,
             $outputDir,
             $output
         );

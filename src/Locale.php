@@ -17,16 +17,6 @@ class Locale
         'zh-tw' => 'zh-hant-tw',
     ];
 
-    /**
-     * Old language codes, and the code that CLDR has the data under
-     */
-    private const OLD_LANGUAGE_CODES = [
-        'in' => 'id', // Indonesian
-        'iw' => 'he', // Hebrew
-        'ji' => 'yi', // Yiddish
-        'tl' => 'fil', // Tagalog, CLDR uses Filipino
-    ];
-
     protected static string $dataDir = '../data/';
 
     /**
@@ -174,9 +164,7 @@ class Locale
     {
         // Remove any charset or modifier (e.g. zh_TW.UTF-8)
         $locale = substr($locale, 0, strcspn($locale, '.@'));
-        $fallbackParts = explode('-', strtolower(str_replace('_', '-', $locale)));
-
-        $fallbackParts[0] = self::OLD_LANGUAGE_CODES[$fallbackParts[0]] ?? $fallbackParts[0];
+        $fallbackParts = self::replaceAlias(explode('-', strtolower(str_replace('_', '-', $locale))));
 
         // There can be more parts after the region (e.g. zh-TW-u-co-stroke)
         $languageAndRegion = implode('-', array_slice($fallbackParts, 0, 2));
@@ -197,5 +185,36 @@ class Locale
         }
 
         return $filesToSearch;
+    }
+
+    /**
+     * Replace a language that CLDR has under another code (e.g. iw-IL becomes he-IL)
+     *
+     * @param string[] $parts Lower case parts of the locale
+     * @return string[]
+     */
+    private static function replaceAlias(array $parts): array
+    {
+        /** @var array<string,string> $aliases */
+        $aliases = require __DIR__ . DIRECTORY_SEPARATOR . static::$dataDir . '_aliases.php';
+
+        // Some aliases have two parts (e.g. no-nyn)
+        foreach ([implode('-', array_slice($parts, 0, 2)), $parts[0]] as $alias) {
+            if (!isset($aliases[$alias])) {
+                continue;
+            }
+
+            $replacement = explode('-', $aliases[$alias]);
+            $otherParts = array_slice($parts, substr_count($alias, '-') + 1);
+
+            // The locale's own script or region is used over the alias's one (e.g. sh is sr-Latn, but sh-Cyrl is sr-Cyrl)
+            if (count($replacement) > 1 && $otherParts !== [] && strlen($otherParts[0]) >= strlen(end($replacement))) {
+                array_pop($replacement);
+            }
+
+            return array_merge($replacement, $otherParts);
+        }
+
+        return $parts;
     }
 }

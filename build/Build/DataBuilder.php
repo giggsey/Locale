@@ -52,9 +52,10 @@ class DataBuilder
     /**
      * @param string $version Version of the CLDR data
      * @param string $inputDir Input directory to load CLDR data from
+     * @param string $aliasFile CLDR's aliases.json file
      * @param string $outputDir Output directory to write data
      */
-    public function generate(string $version, string $inputDir, string $outputDir, OutputInterface $output): void
+    public function generate(string $version, string $inputDir, string $aliasFile, string $outputDir, OutputInterface $output): void
     {
         // Check Directories exist
         $this->checkDirectories($inputDir, $outputDir);
@@ -64,6 +65,8 @@ class DataBuilder
 
         // Load list of Territories
         $countries = $this->loadTerritories($inputDir, $localeList);
+
+        $aliases = $this->loadAliases($aliasFile);
 
         $progress = new ProgressBar($output, count($countries));
 
@@ -109,6 +112,8 @@ class DataBuilder
         ksort($writtenCountries);
 
         $this->writeMappingFile($outputDir, $writtenCountries);
+
+        $this->writeAliasFile($outputDir, $this->filterAliases($aliases, $writtenCountries));
 
         $this->writeVersionFile($outputDir, $version);
 
@@ -203,6 +208,59 @@ class DataBuilder
     }
 
     /**
+     * Load the language aliases (e.g. iw => he)
+     *
+     * @return array<string,string> Lower case alias => lower case replacement
+     */
+    private function loadAliases(string $aliasFile): array
+    {
+        $data = json_decode((string) file_get_contents($aliasFile), true, flags: JSON_THROW_ON_ERROR);
+
+        $aliases = [];
+
+        foreach ($data['supplemental']['metadata']['alias']['languageAlias'] as $alias => $details) {
+            $aliases[strtolower((string) $alias)] = strtolower($details['_replacement']);
+        }
+
+        return $aliases;
+    }
+
+    /**
+     * Only keep the aliases that are needed to find a data file
+     *
+     * @param array<string,string> $aliases
+     * @param array<string,string> $writtenCountries
+     * @return array<string,string>
+     */
+    private function filterAliases(array $aliases, array $writtenCountries): array
+    {
+        $filtered = [];
+
+        foreach ($aliases as $alias => $replacement) {
+            if (array_key_exists($alias, $writtenCountries)) {
+                // There is data for the alias itself
+                continue;
+            }
+
+            if (!array_key_exists(explode('-', $replacement)[0], $writtenCountries)) {
+                // There is no data for the replacement
+                continue;
+            }
+
+            if (substr_count($alias, '-') > 1) {
+                // Locale only looks up the first two parts. The longer aliases also have a shorter one (e.g. zh-cmn-Hant)
+                continue;
+            }
+
+            $filtered[$alias] = $replacement;
+        }
+
+        ksort($filtered);
+
+        return $filtered;
+    }
+
+    /**
      * @param array<string,string> $data
      */
     private function writeTerritoryFile(string $outputDir, string $locale, array $data): void
@@ -228,6 +286,20 @@ class DataBuilder
             . PHP_EOL;
 
         file_put_contents($outputDir . '_list.php', $phpSource);
+    }
+
+    /**
+     * @param array<string,string> $aliases
+     */
+    private function writeAliasFile(string $outputDir, array $aliases): void
+    {
+        $phpSource = '<?php'
+            . PHP_EOL
+            . static::GENERATION_HEADER
+            . 'return ' . VarExporter::export($aliases) . ';'
+            . PHP_EOL;
+
+        file_put_contents($outputDir . '_aliases.php', $phpSource);
     }
 
     private function writeVersionFile(string $outputDir, string $version): void

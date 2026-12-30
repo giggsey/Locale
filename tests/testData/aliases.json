@@ -1,0 +1,30 @@
+{
+  "supplemental": {
+    "metadata": {
+      "alias": {
+        "languageAlias": {
+          "eng-UK": {
+            "_reason": "deprecated",
+            "_replacement": "en-GB"
+          },
+          "eng": {
+            "_reason": "overlong",
+            "_replacement": "en"
+          },
+          "en-GB": {
+            "_reason": "deprecated",
+            "_replacement": "en"
+          },
+          "fra": {
+            "_reason": "overlong",
+            "_replacement": "fr"
+          },
+          "eng-UK-oed": {
+            "_reason": "deprecated",
+            "_replacement": "en-GB"
+          }
+        }
+      }
+    }
+  }
+}
