@@ -4,6 +4,13 @@ namespace Giggsey\Locale;
 
 class Locale
 {
+    /**
+     * The most parts that a locale in the data has (e.g. zh-Hant-HK)
+     *
+     * @internal
+     */
+    const MAX_LOCALE_PARTS = 3;
+
     protected static $dataDir = '../data/';
 
     /**
@@ -68,6 +75,8 @@ class Locale
          * E.g zh-Hans-HK will look for zh-Hanks-HK, zh-Hanks, then finally zh
          */
         $fallbackParts = explode('-', str_replace('_', '-', $inLocale));
+        // Checking every part of a very long locale would take a lot of CPU time
+        $fallbackParts = array_slice($fallbackParts, 0, self::MAX_LOCALE_PARTS);
         $filesToSearch = array();
 
         $i = count($fallbackParts);
