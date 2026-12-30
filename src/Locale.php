@@ -9,6 +9,11 @@ use RuntimeException;
 class Locale
 {
     /**
+     * The most parts that a locale in the data has (e.g. zh-Hant-HK)
+     */
+    private const MAX_LOCALE_PARTS = 3;
+
+    /**
      * Chinese locales that use the Traditional script. CLDR has them only with their script (e.g. zh-Hant-TW)
      */
     private const TRADITIONAL_CHINESE_LOCALES = [
@@ -175,6 +180,9 @@ class Locale
         }
 
         $filesToSearch = [];
+
+        // Checking every part of a very long locale would take a lot of CPU time
+        $fallbackParts = array_slice($fallbackParts, 0, self::MAX_LOCALE_PARTS);
 
         while ($fallbackParts !== []) {
             $searchLocale = implode('-', $fallbackParts);
