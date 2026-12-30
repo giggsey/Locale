@@ -126,4 +126,30 @@ class DisplayRegionTest extends TestCase
             ['en-GB', 'fake-GB', ''],
         ];
     }
+
+    #[DataProvider('dataOldLanguageCodes')]
+    public function testOldLanguageCodes(string $oldLocale, string $locale): void
+    {
+        $expected = Locale::getAllCountriesForLocale($locale);
+
+        self::assertSame($expected, Locale::getAllCountriesForLocale($oldLocale));
+        self::assertSame($expected['IT'], Locale::getDisplayRegion('it-IT', $oldLocale));
+    }
+
+    /**
+     * @see testOldLanguageCodes
+     * @return array<array{string, string}>
+     */
+    public static function dataOldLanguageCodes(): array
+    {
+        return [
+            ['iw', 'he'],
+            ['iw_IL', 'he-IL'],
+            ['IN', 'id'],
+            ['in-ID', 'id-ID'],
+            ['ji', 'yi'],
+            ['tl', 'fil'],
+            ['tl-PH', 'fil-PH'],
+        ];
+    }
 }

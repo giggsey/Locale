@@ -17,6 +17,16 @@ class Locale
         'zh-tw' => 'zh-hant-tw',
     ];
 
+    /**
+     * Old language codes, and the code that CLDR has the data under
+     */
+    private const OLD_LANGUAGE_CODES = [
+        'in' => 'id', // Indonesian
+        'iw' => 'he', // Hebrew
+        'ji' => 'yi', // Yiddish
+        'tl' => 'fil', // Tagalog, CLDR uses Filipino
+    ];
+
     protected static string $dataDir = '../data/';
 
     /**
@@ -165,6 +175,8 @@ class Locale
         // Remove any charset or modifier (e.g. zh_TW.UTF-8)
         $locale = substr($locale, 0, strcspn($locale, '.@'));
         $fallbackParts = explode('-', strtolower(str_replace('_', '-', $locale)));
+
+        $fallbackParts[0] = self::OLD_LANGUAGE_CODES[$fallbackParts[0]] ?? $fallbackParts[0];
 
         // There can be more parts after the region (e.g. zh-TW-u-co-stroke)
         $languageAndRegion = implode('-', array_slice($fallbackParts, 0, 2));
