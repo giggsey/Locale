@@ -53,9 +53,9 @@
     ]
   },
   "scripts": {
-    "cs": "vendor/bin/php-cs-fixer fix",
-    "test": "vendor/bin/phpunit",
-    "phpstan": "vendor/bin/phpstan",
+    "cs": "@php vendor/bin/php-cs-fixer fix",
+    "test": "@php vendor/bin/phpunit",
+    "phpstan": "@php vendor/bin/phpstan",
     "metadata": "@php build/build.php Build",
     "build": [
       "@metadata",
