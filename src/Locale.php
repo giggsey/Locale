@@ -162,8 +162,16 @@ class Locale
      */
     private static function getFilesToSearch(string $locale, array $regionList): array
     {
-        $locale = strtolower(str_replace('_', '-', $locale));
-        $fallbackParts = explode('-', self::TRADITIONAL_CHINESE_LOCALES[$locale] ?? $locale);
+        // Remove any charset or modifier (e.g. zh_TW.UTF-8)
+        $locale = substr($locale, 0, strcspn($locale, '.@'));
+        $fallbackParts = explode('-', strtolower(str_replace('_', '-', $locale)));
+
+        // There can be more parts after the region (e.g. zh-TW-u-co-stroke)
+        $languageAndRegion = implode('-', array_slice($fallbackParts, 0, 2));
+        if (isset(self::TRADITIONAL_CHINESE_LOCALES[$languageAndRegion])) {
+            $fallbackParts = explode('-', self::TRADITIONAL_CHINESE_LOCALES[$languageAndRegion]);
+        }
+
         $filesToSearch = [];
 
         while ($fallbackParts !== []) {
