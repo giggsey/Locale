@@ -27,6 +27,8 @@ class Locale
      */
     public static function getPrimaryLanguage(string $locale): string
     {
+        // Remove any charset or modifier (e.g. en.UTF-8 or de@euro)
+        $locale = substr($locale, 0, strcspn($locale, '.@'));
         $parts = explode('-', str_replace('_', '-', $locale));
 
         return strtolower($parts[0]);

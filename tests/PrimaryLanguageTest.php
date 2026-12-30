@@ -242,6 +242,10 @@ class PrimaryLanguageTest extends TestCase
              * Edge cases
              */
             ['EN-gb', 'en'],
+            ['en.UTF-8', 'en'],
+            ['de@euro', 'de'],
+            ['en_GB.UTF-8', 'en'],
+            ['', ''],
         ];
     }
 
