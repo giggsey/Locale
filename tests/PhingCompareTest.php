@@ -39,6 +39,8 @@ class PhingCompareTest extends TestCase
         // Run phing compile
         $process = new Process([__DIR__ . '/../vendor/bin/phing', 'compile']);
         $process->setWorkingDirectory(__DIR__ . '/../');
+        // This clones the CLDR data, which can take more than the default minute
+        $process->setTimeout(600);
         $process->run();
 
         // Print this for keepsakes
