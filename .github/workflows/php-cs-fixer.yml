@@ -8,9 +8,8 @@ on:
       - '**.php'
       - '.github/workflows/php-cs-fixer.yml'
 
-# The last step commits the code style changes
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   # The concurrency group contains the workflow name and the branch name.
@@ -21,9 +20,13 @@ jobs:
   php-cs-fixer:
     name: "PHP CS Fixer"
     runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.changes.outputs.changed }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Setup PHP, with composer and extensions
         uses: shivammathur/setup-php@v2
@@ -36,6 +39,43 @@ jobs:
 
       - name: Run PHP CS Fixer
         run: "composer run-script cs"
+
+      - name: Save changes
+        id: changes
+        run: |
+          git diff --binary > "$RUNNER_TEMP/code-style.patch"
+          if [ -s "$RUNNER_TEMP/code-style.patch" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload changes
+        if: steps.changes.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: code-style
+          path: ${{ runner.temp }}/code-style.patch
+          retention-days: 1
+
+  # A separate job, so that the development dependencies never run with a token that can push
+  commit:
+    name: "Commit code style changes"
+    needs: php-cs-fixer
+    if: needs.php-cs-fixer.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download changes
+        uses: actions/download-artifact@v4
+        with:
+          name: code-style
+          path: ${{ runner.temp }}
+
+      - name: Apply changes
+        run: git apply "$RUNNER_TEMP/code-style.patch"
 
       - name: Commit changes
         uses: stefanzweifel/git-auto-commit-action@v5
