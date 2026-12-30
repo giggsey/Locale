@@ -126,4 +126,50 @@ class DisplayRegionTest extends TestCase
             ['en-GB', 'fake-GB', ''],
         ];
     }
+
+    #[DataProvider('dataLanguageAliases')]
+    public function testLanguageAliases(string $alias, string $locale): void
+    {
+        $expected = Locale::getAllCountriesForLocale($locale);
+
+        self::assertSame($expected, Locale::getAllCountriesForLocale($alias));
+        self::assertSame($expected['IT'], Locale::getDisplayRegion('it-IT', $alias));
+    }
+
+    /**
+     * @see testLanguageAliases
+     * @return array<array{string, string}>
+     */
+    public static function dataLanguageAliases(): array
+    {
+        return [
+            // Old language codes
+            ['iw', 'he'],
+            ['iw_IL', 'he-IL'],
+            ['IN', 'id'],
+            ['ji', 'yi'],
+            ['tl-PH', 'fil-PH'],
+            ['mo-MD', 'ro-MD'],
+            // Three-letter codes
+            ['ger', 'de'],
+            ['deu-CH', 'de-CH'],
+            ['cmn-TW', 'zh-TW'],
+            // The alias has two parts
+            ['no-nyn', 'nn'],
+            ['no-nyn-NO', 'nn-NO'],
+            ['zh-cmn-Hant-HK', 'zh-Hant-HK'],
+            // The replacement has a script or region
+            ['sh', 'sr-Latn'],
+            ['sh-BA', 'sr-Latn-BA'],
+            ['sh-Cyrl-BA', 'sr-Cyrl-BA'],
+            ['prs', 'fa-AF'],
+            ['prs-AF', 'fa-AF'],
+            ['prs-IR', 'fa-IR'],
+        ];
+    }
+
+    public function testAliasDoesNotReplaceExistingLocale(): void
+    {
+        self::assertSame([], array_intersect_key(require __DIR__ . '/../data/_aliases.php', array_flip(Locale::getSupportedLocales())));
+    }
 }

@@ -32,7 +32,7 @@ class DataBuilderTest extends TestCase
 
         $outputDir = static::$outputDir;
 
-        $dataBuilder->generate('1', __DIR__ . '/testData/', $outputDir, new NullOutput());
+        $dataBuilder->generate('1', __DIR__ . '/testData/', __DIR__ . '/testData/aliases.json', $outputDir, new NullOutput());
 
         $listFile = $outputDir . '_list.php';
         self::assertFileExists($listFile);
@@ -92,6 +92,26 @@ class DataBuilderTest extends TestCase
 
         self::assertArrayHasKey('MSC', $data);
         self::assertSame('My Second Country is different here', $data['MSC']);
+    }
+
+    /**
+     * @param string $outputDir Output directory
+     */
+    #[Depends('testGeneratingData')]
+    public function testAliasData(string $outputDir): void
+    {
+        $aliasFile = $outputDir . '_aliases.php';
+
+        self::assertFileExists($aliasFile);
+
+        self::assertSame(
+            [
+                'eng' => 'en',
+                'eng-uk' => 'en-gb',
+            ],
+            require $aliasFile,
+            'Only aliases for a locale with data should be used, unless the alias has data itself, or has too many parts'
+        );
     }
 
     /**
